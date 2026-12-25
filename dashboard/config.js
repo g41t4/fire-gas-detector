@@ -27,8 +27,8 @@ window.SP_CONFIG = {
 
   /* Thresholds — mirror of the ESP32 sketch. Units: °C, %, °C/min. */
   thresholds: {
-    tempA: 45, tempD: 65,      // ALERT / DANGER temperature
-    smokeA: 35, smokeD: 70,    // ALERT / DANGER smoke
+    tempA: 45, tempD: 60,      // ALERT / DANGER temperature
+    smokeA: 35, smokeD: 59,    // ALERT / DANGER smoke
     riseA: 5,                  // fast temperature rise (ALERT)
     flameL: 60,                // light % above which a flame is considered detected
     riskCrit: 80,              // AI risk that raises the emergency banner
