@@ -28,30 +28,30 @@ en:{
  aiMsgCrit:"PROBABLE FIRE BREAKAGE PREDICTED at the electrical panel. EVACUATE THE HOUSE IMMEDIATELY.",
  aiSrcEst:"On-device estimate — baseline logistic model (data/prediction.js), used when the trained model does not provide V5.",
  aiSrcModel:"Risk score received from the trained AI model (datastream V5).",
- smsLab:"SMS notification",smsIdle:"Idle — no risk",smsArmed:"Trigger armed (risk ≥ 80 %)",smsSent:"SENT — fire_alert",
+ smsLab:"Platform alert",smsIdle:"Idle — no risk",smsArmed:"Trigger armed (risk ≥ 80 %)",smsSent:"SHOWN — leave the house",
  histTitle:"History — last 5 minutes",lTemp:"Temperature °C",lSmoke:"Smoke %",lRisk:"AI risk %",
  logTitle:"Events & alerts log",logEmpty:"No events yet.",
  statsTitle:"Statistics — last 24 h",statsMin:"min",statsAvg:"avg",statsMax:"max",statsEvents:"Events",
- statsEventsVal:"Alerts: {a} · Danger: {d} · Fire alerts: {f} · SMS sent: {s} · Availability: {av} %",
+ statsEventsVal:"Alerts: {a} · Danger: {d} · Fire alerts: {f} · Platform alerts: {s} · Availability: {av} %",
  statsDemo:"Demo data — mock/stats.json",
  foot:"SafePanel — educational IoT prototype (ENSIAS, Filière 2IA). Predictions are estimates, not guarantees; not a certified fire-safety system. Threshold alarm runs locally on the ESP32, independently of the AI and the cloud.",
  setTitle:"Live connection settings (Blynk IoT)",setToken:"Blynk device auth token",setRegion:"Server region",setPoll:"Poll interval (seconds, 2–60)",
  setSave:"Save & connect",setTest:"Test connection",setNoTok:"Enter the token first",
- setNote:"The dashboard reads virtual pins V0–V5 with the Blynk external API: /external/api/get/<pin>?token=… . V5 is optional — if the AI module (Person 2) pushes its risk score there, the dashboard shows it; otherwise the risk is estimated in the browser from V0–V4.",
+ setNote:"The dashboard reads virtual pins V0–V5 with the Blynk external API: /external/api/get?token=…&<pin> . V5 is optional — if the AI module (Person 2) pushes its risk score there, the dashboard shows it; otherwise the risk is estimated in the browser from V0–V4.",
  helpTitle:"SafePanel dashboard — how it works",
  hp1:"A single page fed by the Blynk cloud (live mode) or by the mock demo files in mock/ when no token is configured: it shows the current sensor states, the local alarm level from the ESP32 logic, and the AI fire-risk prediction with the emergency evacuation alert.",
  hPin:"Pin",hMean:"Meaning",hUnit:"Unit / values",hV0:"Temperature (DHT22)",hV1:"Smoke / gas (MQ-2)",hV2:"Alarm level (ESP32)",hV3:"Light / flame (LDR + KY-026)",hV4:"Humidity (DHT22)",hV5:"AI risk score (optional, Person 2)",
  hTh:"Local thresholds (mirror the ESP32 sketch):",
- hTh2:"ALERT — temp ≥ 45 °C, smoke ≥ 35 % or rise ≥ 5 °C/min · DANGER — temp ≥ 65 °C, smoke ≥ 70 % or flame detected. LED + buzzer follow the level; the red emergency banner appears on DANGER or AI risk ≥ 80 %.",
+ hTh2:"ALERT — temp ≥ 45 °C, smoke ≥ 35 % or rise ≥ 5 °C/min · DANGER — temp ≥ 60 °C, smoke ≥ 59 % or flame detected. LED + buzzer follow the level; the red emergency banner appears on DANGER or AI risk ≥ 80 %.",
  hAi:"AI prediction:",hAi2:"baseline logistic model in data/prediction.js on temperature, rise rate, smoke, flame and dry air. It is an additional estimate — per the team design principle it never replaces the ESP32's local threshold alarm, which keeps working even without internet.",
  hMock:"Demo data (mock/):",hMock2:"with no Blynk token the page runs on mock/demo.js, which reads etat.json (current state, re-read at each poll — edit it to test ALERT/DANGER), historique.json (history seed) and stats.json (24 h statistics). The values are simulated.",
  hCors:"If the page shows “Offline”:",hCors2:"check the token and region first. If the browser blocks the call (CORS), test the same URL in a separate tab and report the result.",
- emgSms:"SMS sent to registered numbers: “SafePanel ALERT: probable fire at the electrical panel. Leave the house now.”",
- emgSmsLive:"SMS relayed via Blynk event fire_alert → SMS gateway: “SafePanel ALERT: probable fire at the electrical panel. Leave the house now.”",
+ emgSms:"SMS sent to registered numbers: “SafePanel ALERT: Fire risk detected. Leave the house now.”",
+ emgSmsLive:"SMS relayed via Blynk event fire_alert → SMS gateway: “SafePanel ALERT: Fire risk detected. Leave the house now.”",
  eStart:"System started — dashboard initializing",eMock:"Mock data source active — mock/etat.json, historique.json, stats.json",
  eState:"State → {s} ({r})",rTemp:"temp ≥ 45 °C",rSmoke:"smoke ≥ 35 %",rFlame:"flame detected",rRise:"fast rise ≥ 5 °C/min",rCrit:"temp/smoke critical",rV2:"ESP32 alarm level",
  eRisk:"AI risk entered {b} band ({v} %)",bHigh:"high",bCrit:"critical",
- eFire:"AI fire alert raised — probable fire breakage",eSmsLive:"SMS triggered via Blynk event fire_alert",
+ eFire:"AI fire alert raised — probable fire breakage",eSmsLive:"Evacuation message shown on the dashboard",
  eRec:"Situation back to normal — alarm cleared",eLiveOk:"Connected to Blynk — live datastream",eLiveFail:"Blynk connection failed — check token/region (CORS?)",eSaved:"Settings saved"
 }};
 const t=k=>I18N.en[k]||k;
@@ -161,7 +161,7 @@ function renderStats(){
 /* ================= data source: live (Blynk HTTP API) ================= */
 async function getPin(pin,token,region){
   const tk=token??S.token,rg=region??S.region;
-  const r=await fetch(`https://${rg}/external/api/get/${pin}?token=${encodeURIComponent(tk)}`,{cache:'no-store'});
+  const r=await fetch(`https://${rg}/external/api/get?token=${encodeURIComponent(tk)}&${pin.toLowerCase()}`,{cache:'no-store'});
   if(!r.ok)throw new Error('HTTP '+r.status);
   const v=parseFloat(await r.text());
   if(isNaN(v))throw new Error('bad value');
