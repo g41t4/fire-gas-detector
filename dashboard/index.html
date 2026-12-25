@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafePanel — Electrical Panel Monitor</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --line:#e6e8ec; --line2:#eef0f3;
+  --txt:#1c2430; --mut:#6b7280; --ok:#16a34a; --warn:#ea580c; --bad:#dc2626;
+  --acc:#f97316; --accd:#c2410c; --soft:#fff4ec;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(10px,2vw,22px)}
+/* ---------- header ---------- */
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:6px 0 14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;letter-spacing:.5px;flex:none}
+.brand h1{font-size:clamp(1.05rem,3vw,1.35rem);letter-spacing:.3px}
+.brand small{display:block;color:var(--mut);font-weight:400;font-size:.72rem}
+.hbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:9px;padding:8px 14px;font-size:.82rem;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--acc);color:var(--accd)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.primary:hover{background:var(--accd);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;font-size:.8rem}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.dot.off{background:#9aa1ac}
+.connrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0;color:var(--mut);font-size:.8rem}
+/* ---------- state banner ---------- */
+.stateband{display:flex;flex-wrap:wrap;gap:14px;align-items:center;border:1px solid var(--line);border-left:8px solid var(--ok);background:var(--card);border-radius:12px;padding:14px 16px;margin-top:6px;transition:.3s}
+.stateband.s1{border-left-color:var(--warn)}
+.stateband.s1 h2{color:var(--warn)}
+.stateband.s2{border-left-color:var(--bad);background:#fef5f5}
+.stateband.s2 h2{color:var(--bad)}
+.stateband h2{font-size:clamp(1.15rem,4vw,1.5rem);letter-spacing:.5px;color:var(--ok)}
+.stateband p{color:var(--mut);font-size:.85rem}
+.ledbox{margin-left:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.led{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.68rem;color:var(--mut)}
+.led i{width:18px;height:18px;border-radius:50%;background:#e8eaee;border:1px solid var(--line);display:block}
+.led.g i.on{background:var(--ok)}
+.led.o i.on{background:var(--warn)}
+.led.r i.on{background:var(--bad)}
+.buzz{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.68rem;color:var(--mut)}
+.buzz b{font-size:.78rem;color:var(--txt)}
+/* ---------- emergency ---------- */
+.emg{border:2px solid var(--bad);background:#fef2f2;border-radius:12px;padding:16px;margin-top:12px;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.3)}50%{box-shadow:0 0 0 10px rgba(220,38,38,0)}}
+.emg h2{color:#b91c1c;font-size:clamp(1.05rem,4.4vw,1.5rem);letter-spacing:.5px;margin-bottom:4px}
+.emg .en{color:#dc2626;font-weight:700;font-size:clamp(.88rem,2.8vw,1rem);margin-bottom:10px}
+.emg ol{margin:0 0 10px 20px;color:#7f1d1d;font-size:.86rem}
+.emg ol li{margin:3px 0}
+.emg .smsnote{font-size:.78rem;color:var(--accd);border-top:1px dashed #fca5a5;padding-top:8px}
+/* ---------- grids / cards ---------- */
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin-top:12px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h3{font-size:.78rem;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:8px}
+.sens .val{font-size:clamp(1.7rem,5vw,2.3rem);font-weight:700;font-variant-numeric:tabular-nums}
+.sens .val small{font-size:.9rem;color:var(--mut);font-weight:500}
+.sens canvas{width:100%;height:44px;display:block;margin-top:8px}
+.badge{display:inline-block;margin-top:8px;font-size:.72rem;border-radius:999px;padding:3px 10px;background:var(--line2);color:var(--mut)}
+.badge.w{background:var(--soft);color:var(--accd)}
+.badge.c{background:#fef2f2;color:var(--bad)}
+.badge.ok{background:#ecfdf5;color:#15803d}
+/* ---------- AI panel ---------- */
+.ai .card{border:1px solid #fdba74;background:linear-gradient(180deg,#fff8f2,#ffffff)}
+.aiflex{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.gauge{position:relative;width:210px;max-width:100%;flex:none}
+.gauge canvas{width:100%;height:120px;display:block}
+.gscore{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:1.7rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--txt)}
+.gscore small{display:block;font-size:.66rem;color:var(--mut);font-weight:600;letter-spacing:.6px}
+.chip{display:inline-block;border-radius:999px;padding:5px 14px;font-size:.8rem;font-weight:700;letter-spacing:.4px}
+.chip.low{background:#ecfdf5;color:#15803d}
+.chip.elev{background:#fefce8;color:#a16207}
+.chip.high{background:var(--soft);color:var(--accd)}
+.chip.crit{background:#fef2f2;color:var(--bad);border:1px solid #fecaca}
+.aicol{flex:1;min-width:230px}
+.factors li{list-style:none;display:flex;align-items:center;gap:8px;font-size:.8rem;margin:5px 0;color:var(--txt)}
+.factors .fb{flex:1;height:7px;background:var(--line2);border-radius:99px;overflow:hidden;min-width:60px}
+.factors .fb i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.factors .fv{color:var(--mut);min-width:70px;text-align:right;font-variant-numeric:tabular-nums}
+.aimsg{margin-top:10px;font-size:.9rem;padding:10px 12px;border-radius:9px;background:var(--line2);border:1px solid var(--line);color:var(--txt)}
+.aimsg.crit{background:#fef2f2;border-color:#fecaca;color:#b91c1c;font-weight:600}
+.ainote{margin-top:8px;font-size:.72rem;color:var(--mut)}
+.smsrow{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.8rem;color:var(--mut);flex-wrap:wrap}
+.smschip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--card);color:var(--mut)}
+.smschip.armed{border-color:#fecaca;color:var(--bad);background:#fef2f2}
+.smschip.sent{border-color:#fdba74;color:var(--accd);background:var(--soft);font-weight:600}
+/* ---------- chart / log ---------- */
+.chartbox canvas{width:100%;height:220px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.75rem;color:var(--mut);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.loglist{list-style:none;max-height:250px;overflow-y:auto}
+.loglist li{font-size:.8rem;padding:7px 4px;border-bottom:1px dashed var(--line2);display:flex;gap:9px;align-items:baseline}
+.loglist time{color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
+.li-ic{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block;position:relative;top:-1px;background:#9aa1ac}
+.li-ic.c-ok{background:var(--ok)}.li-ic.c-w{background:var(--warn)}.li-ic.c-b{background:var(--bad)}.li-ic.c-i{background:#9aa1ac}
+.c-ok{color:var(--ok)}.c-w{color:var(--warn)}.c-b{color:var(--bad)}.c-i{color:var(--mut)}
+footer{margin-top:18px;padding:14px 0 6px;border-top:1px solid var(--line);color:var(--mut);font-size:.72rem}
+/* ---------- modals ---------- */
+.mask{position:fixed;inset:0;background:rgba(28,36,48,.45);display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;z-index:50}
+.mask.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:14px;max-width:640px;width:100%;padding:20px;margin:auto;box-shadow:0 10px 40px rgba(28,36,48,.12)}
+.modal h2{font-size:1.05rem;margin-bottom:12px}
+.modal .row{margin:10px 0}
+.modal label{display:block;font-size:.75rem;color:var(--mut);margin-bottom:4px}
+.modal input,.modal select{width:100%;background:#fbfbfc;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:9px 11px;font-size:.88rem}
+.modal table{width:100%;border-collapse:collapse;font-size:.8rem;margin:8px 0}
+.modal th,.modal td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.modal th{background:var(--line2);color:var(--mut);font-weight:600}
+.tblwrap{overflow-x:auto}
+.modal .close{float:right;background:none;border:none;color:var(--mut);font-size:1.3rem;cursor:pointer}
+.modal p{font-size:.82rem;color:var(--mut);margin:7px 0}
+.modal b{color:var(--txt)}
+.hidden{display:none!important}
+@media (max-width:640px){
+  .ledbox{margin-left:0;width:100%;justify-content:space-between}
+  .aiflex{justify-content:center}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <div class="logo">SP</div>
+    <div><h1>SafePanel</h1><small data-i18n="sub">IoT early fire-detection — electrical panel</small></div>
+  </div>
+  <div class="hbtns">
+    <button class="btn" id="bLang" title="Language">FR</button>
+    <button class="btn" id="bSet" data-i18n="settings">Settings</button>
+    <button class="btn" id="bHelp" data-i18n="help">Help</button>
+  </div>
+</header>
+
+<div class="connrow">
+  <span class="pill"><span class="dot off" id="connDot"></span><span id="connTxt">–</span></span>
+  <span id="updTxt"></span>
+</div>
+
+<section class="stateband" id="stateband">
+  <div>
+    <h2 id="stName">NORMAL</h2>
+    <p id="stDesc">Waiting for data.</p>
+  </div>
+  <div class="ledbox">
+    <div class="led g"><i id="ledG"></i><span data-i18n="ledG">Green</span></div>
+    <div class="led o"><i id="ledO"></i><span data-i18n="ledO">Orange</span></div>
+    <div class="led r"><i id="ledR"></i><span data-i18n="ledR">Red</span></div>
+    <div class="buzz"><span data-i18n="buzzer">Buzzer</span><b id="buzzTxt">OFF</b></div>
+  </div>
+</section>
+
+<section class="emg hidden" id="emg" aria-live="assertive">
+  <h2>ALERTE : DÉPART DE FEU PROBABLE — SORTEZ DE LA MAISON</h2>
+  <div class="en">ALERT : PROBABLE FIRE BREAKAGE — GET OUT OF THE HOUSE</div>
+  <ol>
+    <li data-i18n="ev1">Leave the house immediately — do not stop to collect belongings.</li>
+    <li data-i18n="ev2">Do NOT touch the electrical panel or try to unplug anything.</li>
+    <li data-i18n="ev3">From outside, call the fire brigade (Protection Civile 15 / 112).</li>
+    <li data-i18n="ev4">Warn the neighbours and meet at the agreed safe point.</li>
+  </ol>
+  <div class="smsnote" id="smsNote">SMS sent</div>
+</section>
+
+<section class="g4">
+  <div class="card sens">
+    <h3 data-i18n="sTemp">Temperature (DHT22)</h3>
+    <div class="val"><span id="vTemp">–</span><small> °C</small></div>
+    <canvas id="kTemp"></canvas>
+    <span class="badge ok" id="bTemp">–</span>
+  </div>
+  <div class="card sens">
+    <h3 data-i18n="sHum">Humidity (DHT22)</h3>
+    <div class="val"><span id="vHum">–</span><small> %</small></div>
+    <canvas id="kHum"></canvas>
+    <span class="badge ok" id="bHum">–</span>
+  </div>
+  <div class="card sens">
+    <h3 data-i18n="sSmoke">Smoke / gas (MQ-2)</h3>
+    <div class="val"><span id="vSmoke">–</span><small> %</small></div>
+    <canvas id="kSmoke"></canvas>
+    <span class="badge ok" id="bSmoke">–</span>
+  </div>
+  <div class="card sens">
+    <h3 data-i18n="sFlame">Flame / light (KY-026 + LDR)</h3>
+    <div class="val"><span id="vLight">–</span><small> %</small></div>
+    <canvas id="kLight"></canvas>
+    <span class="badge ok" id="bLight">–</span>
+  </div>
+</section>
+
+<section class="g2 ai">
+  <div class="card" style="grid-column:1/-1">
+    <h3 data-i18n="aiTitle">AI fire-risk prediction</h3>
+    <div class="aiflex">
+      <div class="gauge">
+        <canvas id="gauge"></canvas>
+        <div class="gscore"><span id="aiScore">–%</span><small data-i18n="aiScore">FIRE RISK SCORE</small></div>
+      </div>
+      <div class="aicol">
+        <span class="chip low" id="aiChip">LOW</span>
+        <ul class="factors" id="aiFactors"></ul>
+        <div class="aimsg" id="aiMsg">–</div>
+        <div class="ainote" id="aiSrc">–</div>
+        <div class="smsrow">
+          <span data-i18n="smsLab">SMS notification</span>
+          <span class="smschip" id="smsChip">–</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="g2">
+  <div class="card chartbox">
+    <h3 data-i18n="histTitle">History — last 5 minutes</h3>
+    <div class="legend">
+      <span><i style="background:#f97316"></i><span data-i18n="lTemp">Temperature °C</span></span>
+      <span><i style="background:#64748b"></i><span data-i18n="lSmoke">Smoke %</span></span>
+      <span><i style="background:#dc2626"></i><span data-i18n="lRisk">AI risk %</span></span>
+    </div>
+    <canvas id="chart"></canvas>
+  </div>
+  <div class="card">
+    <h3 data-i18n="logTitle">Events & alerts log</h3>
+    <ul class="loglist" id="log"><li><span class="c-i" data-i18n="logEmpty">No events yet.</span></li></ul>
+  </div>
+</section>
+
+<footer>
+  <span data-i18n="foot">SafePanel — educational IoT prototype (ENSIAS, Filière 2IA). Predictions are estimates, not guarantees; not a certified fire-safety system. Threshold alarm runs locally on the ESP32, independently of the AI and the cloud.</span>
+</footer>
+</div>
+
+<div class="mask" id="mSet">
+  <div class="modal">
+    <button class="close" data-close="mSet">×</button>
+    <h2 data-i18n="setTitle">Live connection settings (Blynk IoT)</h2>
+    <div class="row"><label data-i18n="setToken">Blynk device auth token</label>
+      <input id="fToken" placeholder="e.g. aBcD1234xYz..." autocomplete="off"></div>
+    <div class="row"><label data-i18n="setRegion">Server region</label>
+      <select id="fRegion">
+        <option value="blynk.cloud">blynk.cloud (auto)</option>
+        <option value="lon1.blynk.cloud">lon1.blynk.cloud</option>
+        <option value="nyc1.blynk.cloud">nyc1.blynk.cloud</option>
+        <option value="fra1.blynk.cloud">fra1.blynk.cloud</option>
+        <option value="sg1.blynk.cloud">sg1.blynk.cloud</option>
+        <option value="blr1.blynk.cloud">blr1.blynk.cloud</option>
+      </select></div>
+    <div class="row"><label data-i18n="setPoll">Poll interval (seconds, 2–60)</label>
+      <input id="fPoll" type="number" min="2" max="60" value="3"></div>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" id="bSave" data-i18n="setSave">Save & connect</button>
+      <button class="btn" id="bTest" data-i18n="setTest">Test connection</button>
+      <span id="testOut" style="font-size:.78rem;color:var(--mut);align-self:center"></span>
+    </div>
+    <p data-i18n="setNote">The dashboard reads virtual pins V0–V5 with the Blynk external API: /external/api/get/&lt;pin&gt;?token=… . V5 is optional — if the AI module (Person 2) pushes its risk score there, the dashboard shows it; otherwise the risk is estimated in the browser from V0–V4.</p>
+  </div>
+</div>
+
+<div class="mask" id="mHelp">
+  <div class="modal">
+    <button class="close" data-close="mHelp">×</button>
+    <h2 data-i18n="helpTitle">SafePanel dashboard — how it works</h2>
+    <p data-i18n="hp1">A single page fed live by the Blynk cloud: it shows the current sensor states, the local alarm level from the ESP32 logic, and the AI fire-risk prediction with the emergency evacuation alert.</p>
+    <div class="tblwrap"><table>
+      <tr><th data-i18n="hPin">Pin</th><th data-i18n="hMean">Meaning</th><th data-i18n="hUnit">Unit / values</th></tr>
+      <tr><td>V0</td><td data-i18n="hV0">Temperature (DHT22)</td><td>°C</td></tr>
+      <tr><td>V1</td><td data-i18n="hV1">Smoke / gas (MQ-2)</td><td>% (raw ADC ÷ 40.95)</td></tr>
+      <tr><td>V2</td><td data-i18n="hV2">Alarm level (ESP32)</td><td>0 Normal · 1 Alert · 2 Danger</td></tr>
+      <tr><td>V3</td><td data-i18n="hV3">Light / flame (LDR + KY-026)</td><td>% — ≥ 60 % treated as flame</td></tr>
+      <tr><td>V4</td><td data-i18n="hV4">Humidity (DHT22)</td><td>%</td></tr>
+      <tr><td>V5</td><td data-i18n="hV5">AI risk score (optional, Person 2)</td><td>0–100 %</td></tr>
+    </table></div>
+    <p><b data-i18n="hTh">Local thresholds (mirror the ESP32 sketch):</b><br>
+    <span data-i18n="hTh2">ALERT — temp ≥ 45 °C, smoke ≥ 35 % or rise ≥ 5 °C/min · DANGER — temp ≥ 65 °C, smoke ≥ 70 % or flame detected. LED + buzzer follow the level; the red emergency banner appears on DANGER or AI risk ≥ 80 %.</span></p>
+    <p><b data-i18n="hAi">AI prediction:</b> <span data-i18n="hAi2">baseline logistic model on temperature, rise rate, smoke, flame and dry air. It is an additional estimate — per the team design principle it never replaces the ESP32's local threshold alarm, which keeps working even without internet.</span></p>
+    <p><b data-i18n="hCors">If the page shows “Offline”:</b> <span data-i18n="hCors2">check the token and region first. If the browser blocks the call (CORS), test the same URL in a separate tab and report the result.</span></p>
+  </div>
+</div>
+<script>
+'use strict';
+/* ================= i18n ================= */
+const I18N={
+en:{
+ sub:"IoT early fire-detection — electrical panel",settings:"Settings",help:"Help",
+ connLive:"Live · Blynk cloud",connOff:"Offline — retrying…",connNoTok:"No token — open Settings",upd:"Updated",never:"waiting for data…",
+ stN:"NORMAL",stA:"ALERT",stD:"DANGER",dsN:"All values within normal range.",dsA:"Abnormal drift detected — check the electrical panel.",dsD:"Fire conditions detected at the electrical panel!",dsW:"Waiting for the first readings from the ESP32…",
+ ledG:"Green",ledO:"Orange",ledR:"Red",buzzer:"Buzzer",off:"OFF",on:"ON",
+ ev1:"Leave the house immediately — do not stop to collect belongings.",
+ ev2:"Do NOT touch the electrical panel or try to unplug anything.",
+ ev3:"From outside, call the fire brigade (Protection Civile 15 / 112).",
+ ev4:"Warn the neighbours and meet at the agreed safe point.",
+ sTemp:"Temperature (DHT22)",sHum:"Humidity (DHT22)",sSmoke:"Smoke / gas (MQ-2)",sFlame:"Flame / light (KY-026 + LDR)",
+ bOk:"Normal",bHigh:"Elevated",bCrit:"Critical",bFlame:"Flame detected",bDry:"Dry air",bLight:"Bright light",bWait:"Waiting",
+ aiTitle:"AI fire-risk prediction",aiScore:"FIRE RISK SCORE",
+ catLow:"LOW RISK",catElev:"ELEVATED",catHigh:"HIGH RISK",catCrit:"CRITICAL — FIRE LIKELY",
+ fTemp:"High temperature",fRise:"Fast temperature rise",fSmoke:"Smoke level",fFlame:"Flame detected",fHum:"Dry air",pts:"pts",
+ aiMsgWait:"Waiting for sensor data before computing the risk.",
+ aiMsgLow:"No anomaly detected. Panel operating normally — the AI keeps watching for slow drift patterns.",
+ aiMsgElev:"Slight drift detected around the panel. Keep an eye on it; nothing urgent yet.",
+ aiMsgHigh:"Significant risk estimated: probable overheating or early smoke. Check the panel now and be ready to act.",
+ aiMsgCrit:"PROBABLE FIRE BREAKAGE PREDICTED at the electrical panel. EVACUATE THE HOUSE IMMEDIATELY.",
+ aiSrcEst:"On-device estimate — baseline logistic model (used when the trained model does not provide V5).",
+ aiSrcModel:"Risk score received from the trained AI model (datastream V5).",
+ smsLab:"SMS notification",smsIdle:"Idle — no risk",smsArmed:"Trigger armed (risk ≥ 80 %)",smsSent:"SENT — fire_alert",
+ histTitle:"History — last 5 minutes",lTemp:"Temperature °C",lSmoke:"Smoke %",lRisk:"AI risk %",
+ logTitle:"Events & alerts log",logEmpty:"No events yet.",
+ foot:"SafePanel — educational IoT prototype (ENSIAS, Filière 2IA). Predictions are estimates, not guarantees; not a certified fire-safety system. Threshold alarm runs locally on the ESP32, independently of the AI and the cloud.",
+ setTitle:"Live connection settings (Blynk IoT)",setToken:"Blynk device auth token",setRegion:"Server region",setPoll:"Poll interval (seconds, 2–60)",
+ setSave:"Save & connect",setTest:"Test connection",setNoTok:"Enter the token first",
+ setNote:"The dashboard reads virtual pins V0–V5 with the Blynk external API: /external/api/get/<pin>?token=… . V5 is optional — if the AI module (Person 2) pushes its risk score there, the dashboard shows it; otherwise the risk is estimated in the browser from V0–V4.",
+ helpTitle:"SafePanel dashboard — how it works",
+ hp1:"A single page fed live by the Blynk cloud: it shows the current sensor states, the local alarm level from the ESP32 logic, and the AI fire-risk prediction with the emergency evacuation alert.",
+ hPin:"Pin",hMean:"Meaning",hUnit:"Unit / values",hV0:"Temperature (DHT22)",hV1:"Smoke / gas (MQ-2)",hV2:"Alarm level (ESP32)",hV3:"Light / flame (LDR + KY-026)",hV4:"Humidity (DHT22)",hV5:"AI risk score (optional, Person 2)",
+ hTh:"Local thresholds (mirror the ESP32 sketch):",
+ hTh2:"ALERT — temp ≥ 45 °C, smoke ≥ 35 % or rise ≥ 5 °C/min · DANGER — temp ≥ 65 °C, smoke ≥ 70 % or flame detected. LED + buzzer follow the level; the red emergency banner appears on DANGER or AI risk ≥ 80 %.",
+ hAi:"AI prediction:",hAi2:"baseline logistic model on temperature, rise rate, smoke, flame and dry air. It is an additional estimate — per the team design principle it never replaces the ESP32's local threshold alarm, which keeps working even without internet.",
+ hCors:"If the page shows “Offline”:",hCors2:"check the token and region first. If the browser blocks the call (CORS), test the same URL in a separate tab and report the result.",
+ emgSms:"SMS sent to registered numbers: “SafePanel ALERT: probable fire at the electrical panel. Leave the house now.”",
+ emgSmsLive:"SMS relayed via Blynk event fire_alert → SMS gateway: “SafePanel ALERT: probable fire at the electrical panel. Leave the house now.”",
+ eStart:"System started — waiting for Blynk data",eState:"State → {s} ({r})",rTemp:"temp ≥ 45 °C",rSmoke:"smoke ≥ 35 %",rFlame:"flame detected",rRise:"fast rise ≥ 5 °C/min",rCrit:"temp/smoke critical",rV2:"ESP32 alarm level",
+ eRisk:"AI risk entered {b} band ({v} %)",bHigh:"high",bCrit:"critical",
+ eFire:"AI fire alert raised — probable fire breakage",eSms:"SMS sent: “probable fire at the panel — leave the house now”",eSmsLive:"SMS triggered via Blynk event fire_alert",
+ eRec:"Situation back to normal — alarm cleared",eLiveOk:"Connected to Blynk — live datastream",eLiveFail:"Blynk connection failed — check token/region (CORS?)",eSaved:"Settings saved"
+},
+fr:{
+ sub:"Détection précoce d'incendie IoT — tableau électrique",settings:"Réglages",help:"Aide",
+ connLive:"Live · Cloud Blynk",connOff:"Hors ligne — nouvel essai…",connNoTok:"Aucun token — ouvrez Réglages",upd:"Mis à jour",never:"en attente des données…",
+ stN:"NORMAL",stA:"ALERTE",stD:"DANGER",dsN:"Toutes les valeurs sont dans la plage normale.",dsA:"Dérive anormale détectée — vérifiez le tableau électrique.",dsD:"Conditions d'incendie détectées au niveau du tableau électrique !",dsW:"En attente des premières mesures de l'ESP32…",
+ ledG:"Verte",ledO:"Orange",ledR:"Rouge",buzzer:"Buzzer",off:"OFF",on:"ON",
+ ev1:"Sortez de la maison immédiatement — n'emmenez rien avec vous.",
+ ev2:"Ne touchez PAS le tableau électrique et ne débranchez rien.",
+ ev3:"Dehors, appelez les secours (Protection Civile 15 / 112).",
+ ev4:"Prévenez les voisins et retrouvez-vous au point de rassemblement.",
+ sTemp:"Température (DHT22)",sHum:"Humidité (DHT22)",sSmoke:"Fumée / gaz (MQ-2)",sFlame:"Flamme / lumière (KY-026 + LDR)",
+ bOk:"Normal",bHigh:"Élevé",bCrit:"Critique",bFlame:"Flamme détectée",bDry:"Air sec",bLight:"Forte lumière",bWait:"En attente",
+ aiTitle:"Prédiction IA du risque d'incendie",aiScore:"SCORE DE RISQUE D'INCENDIE",
+ catLow:"RISQUE FAIBLE",catElev:"RISQUE MODÉRÉ",catHigh:"RISQUE ÉLEVÉ",catCrit:"CRITIQUE — INCENDIE PROBABLE",
+ fTemp:"Température élevée",fRise:"Montée rapide de température",fSmoke:"Niveau de fumée",fFlame:"Flamme détectée",fHum:"Air sec",pts:"pts",
+ aiMsgWait:"En attente des données capteurs avant de calculer le risque.",
+ aiMsgLow:"Aucune anomalie détectée. Le tableau fonctionne normalement — l'IA surveille les dérives lentes.",
+ aiMsgElev:"Légère dérive détectée autour du tableau. À surveiller ; rien d'urgent pour l'instant.",
+ aiMsgHigh:"Risque élevé estimé : surchauffe probable ou début de fumée. Vérifiez le tableau maintenant.",
+ aiMsgCrit:"DÉPART DE FEU PROBABLE PRÉVU au niveau du tableau électrique. SORTEZ DE LA MAISON IMMÉDIATEMENT.",
+ aiSrcEst:"Estimation embarquée — modèle logistique de base (utilisée quand le modèle entraîné ne fournit pas V5).",
+ aiSrcModel:"Score de risque reçu du modèle IA entraîné (datastream V5).",
+ smsLab:"Notification SMS",smsIdle:"Au repos — aucun risque",smsArmed:"Déclencheur armé (risque ≥ 80 %)",smsSent:"ENVOYÉ — fire_alert",
+ histTitle:"Historique — 5 dernières minutes",lTemp:"Température °C",lSmoke:"Fumée %",lRisk:"Risque IA %",
+ logTitle:"Journal des événements et alertes",logEmpty:"Aucun événement.",
+ foot:"SafePanel — prototype IoT éducatif (ENSIAS, Filière 2IA). Les prédictions sont des estimations, pas des garanties ; ce n'est pas un système anti-incendie certifié. L'alarme à seuils tourne localement sur l'ESP32, indépendamment de l'IA et du cloud.",
+ setTitle:"Réglages de la connexion live (Blynk IoT)",setToken:"Token d'authentification de l'appareil Blynk",setRegion:"Région du serveur",setPoll:"Intervalle de lecture (secondes, 2–60)",
+ setSave:"Enregistrer & connecter",setTest:"Tester la connexion",setNoTok:"Entrez d'abord le token",
+ setNote:"Le dashboard lit les broches virtuelles V0–V5 via l'API externe Blynk : /external/api/get/<pin>?token=… . V5 est facultatif — si le module IA (Personne 2) y publie son score de risque, il est affiché ; sinon le risque est estimé dans le navigateur à partir de V0–V4.",
+ helpTitle:"Dashboard SafePanel — fonctionnement",
+ hp1:"Une page unique alimentée en direct par le cloud Blynk : état des capteurs, niveau d'alarme local de l'ESP32 et prédiction IA du risque d'incendie avec l'alerte d'évacuation d'urgence.",
+ hPin:"Broche",hMean:"Signification",hUnit:"Unité / valeurs",hV0:"Température (DHT22)",hV1:"Fumée / gaz (MQ-2)",hV2:"Niveau d'alarme (ESP32)",hV3:"Lumière / flamme (LDR + KY-026)",hV4:"Humidité (DHT22)",hV5:"Score de risque IA (facultatif, Personne 2)",
+ hTh:"Seuils locaux (identiques au sketch ESP32) :",
+ hTh2:"ALERTE — temp ≥ 45 °C, fumée ≥ 35 % ou montée ≥ 5 °C/min · DANGER — temp ≥ 65 °C, fumée ≥ 70 % ou flamme détectée. LED + buzzer suivent le niveau ; la bannière d'urgence rouge apparaît en DANGER ou si le risque IA ≥ 80 %.",
+ hAi:"Prédiction IA :",hAi2:"modèle logistique de base sur la température, la vitesse de montée, la fumée, la flamme et l'air sec. C'est une estimation complémentaire — selon le principe d'équipe, elle ne remplace jamais l'alarme locale à seuils de l'ESP32, qui fonctionne même sans internet.",
+ hCors:"Si la page affiche « Hors ligne » :",hCors2:"vérifiez d'abord le token et la région. Si le navigateur bloque l'appel (CORS), testez la même URL dans un onglet séparé et notez le résultat.",
+ emgSms:"SMS envoyé aux numéros enregistrés : « ALERTE SafePanel : départ de feu probable au tableau électrique. Sortez de la maison maintenant. »",
+ emgSmsLive:"SMS relayé via l'événement Blynk fire_alert → passerelle SMS : « ALERTE SafePanel : départ de feu probable au tableau électrique. Sortez de la maison maintenant. »",
+ eStart:"Système démarré — en attente des données Blynk",eState:"État → {s} ({r})",rTemp:"temp ≥ 45 °C",rSmoke:"fumée ≥ 35 %",rFlame:"flamme détectée",rRise:"montée ≥ 5 °C/min",rCrit:"temp/fumée critiques",rV2:"niveau d'alarme ESP32",
+ eRisk:"Le risque IA entre en zone {b} ({v} %)",bHigh:"élevée",bCrit:"critique",
+ eFire:"Alerte IA déclenchée — départ de feu probable",eSms:"SMS envoyé : « départ de feu probable au tableau — sortez de la maison »",eSmsLive:"SMS déclenché via l'événement Blynk fire_alert",
+ eRec:"Situation revenue à la normale — alarme annulée",eLiveOk:"Connecté à Blynk — datastream en direct",eLiveFail:"Échec de connexion Blynk — vérifiez token/région (CORS ?)",eSaved:"Réglages enregistrés"
+}};
+let lang=localStorage.getItem('sp_lang')||'en';
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
+const tf=(k,p)=>t(k).replace(/\{(\w+)\}/g,(_,m)=>p[m]??'');
+
+/* ================= state ================= */
+const TH={tempA:45,tempD:65,smokeA:35,smokeD:70,riseA:5,flameL:60,riskCrit:80};
+const S={connected:false,lastUp:null,
+ temp:null,hum:null,smoke:null,light:null,flame:0,level:null,state:0,dT:0,
+ aiV5:null,aiRisk:0,band:'low',aiSrc:'est',factors:[],
+ tempHist:[],hist:{t:[],temp:[],smoke:[],risk:[]},
+ spark:{temp:[],hum:[],smoke:[],light:[]},
+ prev:{state:0,band:'low'},emg:false,logs:[],
+ token:localStorage.getItem('sp_token')||'',region:localStorage.getItem('sp_region')||'blynk.cloud',
+ poll:parseInt(localStorage.getItem('sp_poll'))||3,pollT:null,liveOk:false};
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const pushArr=(a,v,n)=>{a.push(v);if(a.length>n)a.shift();};
+
+/* ================= AI model (baseline logistic) ================= */
+function aiEstimate(temp,hum,smoke,flame,dT){
+  const Te=Math.max(0,temp-30),Se=Math.max(0,smoke),He=Math.max(0,45-hum),d=Math.min(15,Math.max(0,dT));
+  const c={fTemp:0.07*Te,fRise:0.14*d,fSmoke:0.07*Se,fFlame:2.5*flame,fHum:0.02*He};
+  const z=-4.0+c.fTemp+c.fRise+c.fSmoke+c.fFlame+c.fHum;
+  const score=Math.round(100/(1+Math.exp(-z)));
+  const fs=Object.entries(c).filter(x=>x[1]>0.25).sort((a,b)=>b[1]-a[1]).slice(0,3)
+    .map(([k,v])=>({k,v:Math.round(v*10)/10}));
+  return {score,factors:fs};
+}
+const bandOf=s=>s<25?'low':s<55?'elev':s<TH.riskCrit?'high':'crit';
+
+/* ================= log ================= */
+function log(cls,key,params){
+  const now=new Date();
+  S.logs.unshift({time:now.toTimeString().slice(0,8),cls,txt:tf(key,params||{})});
+  if(S.logs.length>60)S.logs.pop();
+  $('log').innerHTML=S.logs.map(l=>`<li><time>${l.time}</time><span class="li-ic ${l.cls}"></span><span>${l.txt}</span></li>`).join('');
+}
+
+/* ================= data processing ================= */
+function reasonOf(st){
+  if(S.level!=null&&S.level>=0&&S.level<=2)return 'rV2';
+  if(st===2)return (S.flame?'rFlame':(S.temp>=TH.tempD?'rCrit':'rSmoke'));
+  if(st===1)return S.temp>=TH.tempA?'rTemp':(S.smoke>=TH.smokeA?'rSmoke':'rRise');
+  return '';
+}
+function processValues(){
+  const now=Date.now();
+  // temperature rise (°C/min, over the last ~20–45 s of samples)
+  if(S.temp!=null){
+    S.tempHist.push({t:now,v:S.temp});
+    while(S.tempHist.length&&now-S.tempHist[0].t>45000)S.tempHist.shift();
+    const old=S.tempHist.find(h=>now-h.t>=15000)||S.tempHist[0];
+    S.dT=(old&&now-old.t>5000)?clamp((S.temp-old.v)/((now-old.t)/60000),0,20):0;
+  }
+  // AI risk
+  if(S.temp!=null){
+    const r=aiEstimate(S.temp,S.hum??40,S.smoke??0,S.flame,S.dT);
+    if(S.aiV5!=null){S.aiRisk=Math.round(S.aiV5);S.aiSrc='model';S.factors=[];}
+    else{S.aiRisk=r.score;S.factors=r.factors;S.aiSrc='est';}
+  }else{S.aiRisk=0;S.band='low';S.factors=[];S.aiSrc='est';}
+  S.band=bandOf(S.aiRisk);
+  // local state (V2 from ESP32 if provided, else derived thresholds)
+  if(S.level!=null&&S.level>=0&&S.level<=2)S.state=S.level;
+  else if(S.temp!=null)S.state=(S.flame||S.temp>=TH.tempD||(S.smoke??0)>=TH.smokeD)?2:(S.temp>=TH.tempA||(S.smoke??0)>=TH.smokeA||S.dT>=TH.riseA)?1:0;
+  else S.state=0;
+  // history & sparklines
+  S.hist.t.push(now);S.hist.temp.push(S.temp??0);S.hist.smoke.push(S.smoke??0);S.hist.risk.push(S.aiRisk);
+  if(S.hist.t.length>320){for(const k of ['t','temp','smoke','risk'])S.hist[k].shift();}
+  pushArr(S.spark.temp,S.temp??0,60);pushArr(S.spark.hum,S.hum??0,60);
+  pushArr(S.spark.smoke,S.smoke??0,60);pushArr(S.spark.light,S.light??0,60);
+  // transitions → log
+  const stName=[t('stN'),t('stA'),t('stD')];
+  if(S.state!==S.prev.state&&S.state!==0)log(['','c-w','c-b'][S.state],'eState',{s:stName[S.state],r:t(reasonOf(S.state))});
+  if(S.state===0&&S.prev.state!==0)log('c-ok','eRec');
+  S.prev.state=S.state;
+  if(S.band!==S.prev.band&&(S.band==='high'||S.band==='crit'))
+    log(S.band==='crit'?'c-b':'c-w','eRisk',{b:t(S.band==='crit'?'bCrit':'bHigh'),v:S.aiRisk});
+  S.prev.band=S.band;
+  if((S.band==='crit'||S.state===2)&&!S.emg){
+    S.emg=true;log('c-b','eFire');log('c-w','eSmsLive');
+  }
+  if(S.emg&&S.band!=='crit'&&S.state<2){S.emg=false;log('c-ok','eRec');}
+  renderAll();
+}
+
+/* ================= live (Blynk HTTP API) ================= */
+async function getPin(pin,token,region){
+  const tk=token??S.token,rg=region??S.region;
+  const r=await fetch(`https://${rg}/external/api/get/${pin}?token=${encodeURIComponent(tk)}`,{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const v=parseFloat(await r.text());
+  if(isNaN(v))throw new Error('bad value');
+  return v;
+}
+async function pollLive(){
+  if(!S.token){S.connected=false;renderConn();return;}
+  const jobs=[['V0','temp'],['V1','smoke'],['V2','level'],['V3','light'],['V4','hum'],['V5','aiV5']]
+    .map(async([p,k])=>{try{return [k,await getPin(p)];}catch(e){return [k,null];}});
+  const res=Object.fromEntries(await Promise.all(jobs));
+  const anyOk=Object.values(res).some(v=>v!=null);
+  if(!anyOk){
+    if(S.liveOk){log('c-b','eLiveFail');S.liveOk=false;}
+    S.connected=false;renderConn();return;
+  }
+  if(res.temp!=null)S.temp=clamp(res.temp,-20,150);
+  if(res.hum!=null)S.hum=clamp(res.hum,0,100);
+  if(res.smoke!=null)S.smoke=clamp(res.smoke>100?res.smoke/40.95:res.smoke,0,100);
+  if(res.light!=null)S.light=clamp(res.light>100?res.light/40.95:res.light,0,100);
+  S.flame=(S.light!=null&&S.light>=TH.flameL)?1:0;
+  S.level=res.level!=null?Math.round(res.level):null;
+  S.aiV5=(res.aiV5!=null&&res.aiV5>=0&&res.aiV5<=100)?res.aiV5:null;
+  S.connected=true;S.lastUp=new Date();
+  if(!S.liveOk){log('c-ok','eLiveOk');S.liveOk=true;}
+  processValues();
+}
+function startPolling(){
+  if(S.pollT)clearInterval(S.pollT);
+  if(S.token){pollLive();S.pollT=setInterval(pollLive,clamp(S.poll,2,60)*1000);}
+}
+function fmtUpd(){return S.lastUp?S.lastUp.toTimeString().slice(0,8):t('never');}
+
+/* ================= rendering ================= */
+function fmt(v,d=0){return v==null?'–':(Math.round(v*10**d)/10**d).toFixed(d);}
+function renderConn(){
+  const off=!S.token||!S.connected;
+  $('connDot').className='dot'+(off?' off':'');
+  $('connTxt').textContent=S.token?(S.connected?t('connLive'):t('connOff')):t('connNoTok');
+  $('updTxt').textContent=S.lastUp?t('upd')+' '+fmtUpd():t('never');
+}
+function renderStatus(){
+  $('stateband').className='stateband'+(S.state===1?' s1':S.state===2?' s2':'');
+  $('stName').textContent=[t('stN'),t('stA'),t('stD')][S.state];
+  $('stDesc').textContent=S.temp==null?t('dsW'):[t('dsN'),t('dsA'),t('dsD')][S.state];
+  $('ledG').className=S.state===0?'on':'';$('ledO').className=S.state===1?'on':'';$('ledR').className=S.state===2?'on':'';
+  $('buzzTxt').textContent=S.state>=1?t('on'):t('off');
+}
+function renderSensors(){
+  const has=S.temp!=null;
+  $('vTemp').textContent=has?fmt(S.temp,1):'–';$('vHum').textContent=S.hum!=null?fmt(S.hum,0):'–';
+  $('vSmoke').textContent=S.smoke!=null?fmt(S.smoke,0):'–';$('vLight').textContent=S.light!=null?fmt(S.light,0):'–';
+  drawSpark($('kTemp'),S.spark.temp,'#f97316');drawSpark($('kHum'),S.spark.hum,'#94a3b8');
+  drawSpark($('kSmoke'),S.spark.smoke,'#64748b');drawSpark($('kLight'),S.spark.light,'#f59e0b');
+  const bad=(id,cls,txt)=>{const e=$(id);e.className='badge '+cls;e.textContent=txt;};
+  if(!has){for(const id of ['bTemp','bHum','bSmoke','bLight'])bad(id,'',t('bWait'));}
+  else{
+    bad('bTemp',S.temp>=TH.tempD?'c':S.temp>=TH.tempA?'w':'ok',S.temp>=TH.tempD?t('bCrit'):S.temp>=TH.tempA?t('bHigh'):t('bOk'));
+    bad('bHum',S.hum<30?'w':'ok',S.hum<30?t('bDry'):t('bOk'));
+    bad('bSmoke',S.smoke>=TH.smokeD?'c':S.smoke>=TH.smokeA?'w':'ok',S.smoke>=TH.smokeD?t('bCrit'):S.smoke>=TH.smokeA?t('bHigh'):t('bOk'));
+    bad('bLight',S.light>=TH.flameL?'c':S.light>=40?'w':'ok',S.light>=TH.flameL?t('bFlame'):S.light>=40?t('bLight'):t('bOk'));
+  }
+}
+const CAT={low:{c:'#16a34a',cls:'low'},elev:{c:'#eab308',cls:'elev'},high:{c:'#ea580c',cls:'high'},crit:{c:'#dc2626',cls:'crit'}};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function renderAI(){
+  $('emg').classList.toggle('hidden',!S.emg);
+  const cat=CAT[S.band];
+  drawGauge($('gauge'),S.aiRisk,cat.c);
+  $('aiScore').textContent=S.aiRisk+'%';
+  const ch=$('aiChip');ch.className='chip '+cat.cls;ch.textContent=t('cat'+cap(S.band));
+  $('aiFactors').innerHTML=S.factors.length?S.factors.map(f=>
+    `<li><span>${t(f.k)}</span><span class="fb"><i style="width:${clamp(f.v/8*100,8,100)}%"></i></span><span class="fv">+${f.v} ${t('pts')}</span></li>`).join('')
+    :`<li><span style="color:var(--mut)">—</span></li>`;
+  const m=$('aiMsg');m.className='aimsg'+(S.band==='crit'?' crit':'');
+  m.textContent=S.temp==null?t('aiMsgWait'):t('aiMsg'+cap(S.band));
+  $('aiSrc').textContent=S.aiSrc==='model'?t('aiSrcModel'):t('aiSrcEst');
+  const sc=$('smsChip');
+  if(S.emg){sc.className='smschip sent';sc.textContent=t('smsSent');$('smsNote').textContent=t('emgSmsLive');}
+  else{sc.className='smschip'+(S.band==='high'?' armed':'');sc.textContent=S.band==='high'?t('smsArmed'):t('smsIdle');}
+}
+function renderAll(){renderConn();renderStatus();renderSensors();renderAI();drawChart($('chart'));}
+
+/* ================= canvases ================= */
+function fit(c){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  const w=Math.round(r.width*d),h=Math.round(r.height*d);
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h;}return d;}
+function drawSpark(c,arr,col){
+  const d=fit(c),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  if(!arr||arr.length<2)return;
+  let lo=Math.min(...arr),hi=Math.max(...arr);if(hi-lo<6){lo-=3;hi+=3;}
+  const W=c.width,H=c.height,pad=3*d;
+  x.beginPath();
+  arr.forEach((v,i)=>{const px=i/(arr.length-1)*(W-2*pad)+pad,py=H-pad-((v-lo)/(hi-lo))*(H-2*pad);
+    i?x.lineTo(px,py):x.moveTo(px,py);});
+  x.strokeStyle=col;x.lineWidth=2*d;x.lineJoin='round';x.stroke();
+  x.lineTo(W-pad,H-pad);x.lineTo(pad,H-pad);x.closePath();
+  x.globalAlpha=.12;x.fillStyle=col;x.fill();x.globalAlpha=1;
+}
+function drawGauge(c,score,col){
+  const d=fit(c),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  const W=c.width,H=c.height,cx=W/2,cy=H*0.86,R=Math.min(W*0.42,H*0.78);
+  const a0=Math.PI*1.05,a1=Math.PI*1.95,val=a0+(a1-a0)*clamp(score,0,100)/100;
+  x.lineCap='round';
+  x.beginPath();x.arc(cx,cy,R,a0,a1);x.strokeStyle='#e8eaee';x.lineWidth=15*d;x.stroke();
+  if(score>0){x.beginPath();x.arc(cx,cy,R,a0,val);x.strokeStyle=col;x.lineWidth=15*d;x.stroke();}
+}
+function drawChart(c){
+  const d=fit(c),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  const W=c.width,H=c.height,padL=30*d,padR=8*d,padT=10*d,padB=20*d;
+  const win=5*60*1000,now=Date.now();
+  x.strokeStyle='#eef0f3';x.fillStyle='#9aa1ac';x.lineWidth=1;x.font=`${10*d}px system-ui`;
+  for(let v=0;v<=100;v+=25){const y=padT+(1-v/100)*(H-padT-padB);
+    x.beginPath();x.moveTo(padL,y);x.lineTo(W-padR,y);x.stroke();
+    x.textAlign='right';x.fillText(v,padL-4*d,y+3*d);}
+  const series=[['temp','#f97316'],['smoke','#64748b'],['risk','#dc2626']];
+  for(const [k,col] of series){
+    const ts=S.hist.t,vs=S.hist[k];
+    x.beginPath();let started=false;
+    for(let i=0;i<ts.length;i++){
+      if(now-ts[i]>win)continue;
+      const px=padL+(1-(now-ts[i])/win)*(W-padL-padR),py=padT+(1-clamp(vs[i],0,100)/100)*(H-padT-padB);
+      started?x.lineTo(px,py):(x.moveTo(px,py),started=true);
+    }
+    if(started){x.strokeStyle=col;x.lineWidth=2*d;x.lineJoin='round';x.stroke();}
+  }
+  const d1=new Date(now-5*60000),d2=new Date(now);
+  x.fillStyle='#9aa1ac';x.textAlign='center';
+  x.fillText(d1.toTimeString().slice(0,5),padL,H-6*d);x.fillText(d2.toTimeString().slice(0,5),W-padR,H-6*d);
+}
+
+/* ================= UI wiring ================= */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.getAttribute('data-i18n'));});
+  $('bLang').textContent=lang==='en'?'FR':'EN';
+  renderAll();
+}
+$('bLang').onclick=()=>{lang=lang==='en'?'fr':'en';localStorage.setItem('sp_lang',lang);applyLang();};
+$('bSet').onclick=()=>{$('fToken').value=S.token;$('fRegion').value=S.region;$('fPoll').value=S.poll;$('mSet').classList.add('open');};
+$('bHelp').onclick=()=>$('mHelp').classList.add('open');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('open'));
+document.querySelectorAll('.mask').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+$('bSave').onclick=()=>{
+  S.token=$('fToken').value.trim();S.region=$('fRegion').value;
+  S.poll=clamp(parseInt($('fPoll').value)||3,2,60);
+  localStorage.setItem('sp_token',S.token);localStorage.setItem('sp_region',S.region);localStorage.setItem('sp_poll',S.poll);
+  $('mSet').classList.remove('open');
+  log('c-i','eSaved');renderConn();startPolling();
+};
+$('bTest').onclick=async()=>{
+  const out=$('testOut');out.textContent='…';
+  const tok=$('fToken').value.trim(),reg=$('fRegion').value;
+  if(!tok){out.textContent=t('setNoTok');return;}
+  try{const v=await getPin('V0',tok,reg);out.textContent='OK — V0 = '+v+' °C';}
+  catch(e){out.textContent='Error: '+e.message;}
+};
+
+/* ================= init ================= */
+log('c-i','eStart');
+applyLang();
+renderAll();
+if(S.token)startPolling();else $('mSet').classList.add('open');
+window.addEventListener('resize',()=>renderAll());
+</script>
+</body>
+</html>
