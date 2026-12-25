@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafePanel — Electrical Panel Monitor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <div class="logo">SP</div>
+    <div><h1>SafePanel</h1><small data-i18n="sub">IoT early fire-detection — electrical panel</small></div>
+  </div>
+  <div class="hbtns">
+    <button class="btn" id="bSet" data-i18n="settings">Settings</button>
+    <button class="btn" id="bHelp" data-i18n="help">Help</button>
+  </div>
+</header>
+
+<div class="connrow">
+  <span class="pill"><span class="dot off" id="connDot"></span><span id="connTxt">–</span></span>
+  <span id="updTxt"></span>
+</div>
+
+<section class="stateband" id="stateband">
+  <div>
+    <h2 id="stName">NORMAL</h2>
+    <p id="stDesc">Waiting for data.</p>
+  </div>
+  <div class="ledbox">
+    <div class="led g"><i id="ledG"></i><span data-i18n="ledG">Green</span></div>
+    <div class="led o"><i id="ledO"></i><span data-i18n="ledO">Orange</span></div>
+    <div class="led r"><i id="ledR"></i><span data-i18n="ledR">Red</span></div>
+    <div class="buzz"><span data-i18n="buzzer">Buzzer</span><b id="buzzTxt">OFF</b></div>
+  </div>
+</section>
+
+<section class="emg hidden" id="emg" aria-live="assertive">
+  <h2>ALERTE : DÉPART DE FEU PROBABLE — SORTEZ DE LA MAISON</h2>
+  <div class="en">ALERT : PROBABLE FIRE BREAKAGE — GET OUT OF THE HOUSE</div>
+  <ol>
+    <li data-i18n="ev1">Leave the house immediately — do not stop to collect belongings.</li>
+    <li data-i18n="ev2">Do NOT touch the electrical panel or try to unplug anything.</li>
+    <li data-i18n="ev3">From outside, call the fire brigade (Protection Civile 15 / 112).</li>
+    <li data-i18n="ev4">Warn the neighbours and meet at the agreed safe point.</li>
+  </ol>
+  <div class="smsnote" id="smsNote">SMS sent</div>
+</section>
+
+<section class="g4">
+  <div class="card sens">
+    <h3 data-i18n="sTemp">Temperature (DHT22)</h3>
+    <div class="val"><span id="vTemp">–</span><small> °C</small></div>
+    <canvas id="kTemp"></canvas>
+    <span class="badge ok" id="bTemp">–</span>
+  </div>
+  <div class="card sens">
+    <h3 data-i18n="sHum">Humidity (DHT22)</h3>
+    <div class="val"><span id="vHum">–</span><small> %</small></div>
+    <canvas id="kHum"></canvas>
+    <span class="badge ok" id="bHum">–</span>
+  </div>
+  <div class="card sens">
+    <h3 data-i18n="sSmoke">Smoke / gas (MQ-2)</h3>
+    <div class="val"><span id="vSmoke">–</span><small> %</small></div>
+    <canvas id="kSmoke"></canvas>
+    <span class="badge ok" id="bSmoke">–</span>
+  </div>
+  <div class="card sens">
+    <h3 data-i18n="sFlame">Flame / light (KY-026 + LDR)</h3>
+    <div class="val"><span id="vLight">–</span><small> %</small></div>
+    <canvas id="kLight"></canvas>
+    <span class="badge ok" id="bLight">–</span>
+  </div>
+</section>
+
+<section class="g2 ai">
+  <div class="card" style="grid-column:1/-1">
+    <h3 data-i18n="aiTitle">AI fire-risk prediction</h3>
+    <div class="aiflex">
+      <div class="gauge">
+        <canvas id="gauge"></canvas>
+        <div class="gscore"><span id="aiScore">–%</span><small data-i18n="aiScore">FIRE RISK SCORE</small></div>
+      </div>
+      <div class="aicol">
+        <span class="chip low" id="aiChip">LOW</span>
+        <ul class="factors" id="aiFactors"></ul>
+        <div class="aimsg" id="aiMsg">–</div>
+        <div class="ainote" id="aiSrc">–</div>
+        <div class="smsrow">
+          <span data-i18n="smsLab">SMS notification</span>
+          <span class="smschip" id="smsChip">–</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="g2">
+  <div class="card chartbox">
+    <h3 data-i18n="histTitle">History — last 5 minutes</h3>
+    <div class="legend">
+      <span><i style="background:#f97316"></i><span data-i18n="lTemp">Temperature °C</span></span>
+      <span><i style="background:#64748b"></i><span data-i18n="lSmoke">Smoke %</span></span>
+      <span><i style="background:#dc2626"></i><span data-i18n="lRisk">AI risk %</span></span>
+    </div>
+    <canvas id="chart"></canvas>
+  </div>
+  <div class="card">
+    <h3 data-i18n="logTitle">Events & alerts log</h3>
+    <ul class="loglist" id="log"><li><span class="c-i" data-i18n="logEmpty">No events yet.</span></li></ul>
+  </div>
+  <div class="card hidden" id="statsCard">
+    <h3 data-i18n="statsTitle">Statistics — last 24 h</h3>
+    <div class="tblwrap"><table class="stats-tbl" id="statsTbl"></table></div>
+    <div class="ainote" data-i18n="statsDemo">Demo data — mock/stats.json</div>
+  </div>
+</section>
+
+<footer>
+  <span data-i18n="foot">SafePanel — educational IoT prototype (ENSIAS, Filière 2IA). Predictions are estimates, not guarantees; not a certified fire-safety system. Threshold alarm runs locally on the ESP32, independently of the AI and the cloud.</span>
+</footer>
+</div>
+
+<div class="mask" id="mSet">
+  <div class="modal">
+    <button class="close" data-close="mSet">×</button>
+    <h2 data-i18n="setTitle">Live connection settings (Blynk IoT)</h2>
+    <div class="row"><label data-i18n="setToken">Blynk device auth token</label>
+      <input id="fToken" placeholder="e.g. aBcD1234xYz..." autocomplete="off"></div>
+    <div class="row"><label data-i18n="setRegion">Server region</label>
+      <select id="fRegion">
+        <option value="blynk.cloud">blynk.cloud (auto)</option>
+        <option value="lon1.blynk.cloud">lon1.blynk.cloud</option>
+        <option value="nyc1.blynk.cloud">nyc1.blynk.cloud</option>
+        <option value="fra1.blynk.cloud">fra1.blynk.cloud</option>
+        <option value="sg1.blynk.cloud">sg1.blynk.cloud</option>
+        <option value="blr1.blynk.cloud">blr1.blynk.cloud</option>
+      </select></div>
+    <div class="row"><label data-i18n="setPoll">Poll interval (seconds, 2–60)</label>
+      <input id="fPoll" type="number" min="2" max="60" value="3"></div>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" id="bSave" data-i18n="setSave">Save & connect</button>
+      <button class="btn" id="bTest" data-i18n="setTest">Test connection</button>
+      <span id="testOut" style="font-size:.78rem;color:var(--mut);align-self:center"></span>
+    </div>
+    <p data-i18n="setNote">The dashboard reads virtual pins V0–V5 with the Blynk external API: /external/api/get/&lt;pin&gt;?token=… . V5 is optional — if the AI module (Person 2) pushes its risk score there, the dashboard shows it; otherwise the risk is estimated in the browser from V0–V4.</p>
+  </div>
+</div>
+
+<div class="mask" id="mHelp">
+  <div class="modal">
+    <button class="close" data-close="mHelp">×</button>
+    <h2 data-i18n="helpTitle">SafePanel dashboard — how it works</h2>
+    <p data-i18n="hp1">A single page fed by the Blynk cloud (live mode) or by the mock demo files in mock/ when no token is configured: it shows the current sensor states, the local alarm level from the ESP32 logic, and the AI fire-risk prediction with the emergency evacuation alert.</p>
+    <div class="tblwrap"><table>
+      <tr><th data-i18n="hPin">Pin</th><th data-i18n="hMean">Meaning</th><th data-i18n="hUnit">Unit / values</th></tr>
+      <tr><td>V0</td><td data-i18n="hV0">Temperature (DHT22)</td><td>°C</td></tr>
+      <tr><td>V1</td><td data-i18n="hV1">Smoke / gas (MQ-2)</td><td>% (raw ADC ÷ 40.95)</td></tr>
+      <tr><td>V2</td><td data-i18n="hV2">Alarm level (ESP32)</td><td>0 Normal · 1 Alert · 2 Danger</td></tr>
+      <tr><td>V3</td><td data-i18n="hV3">Light / flame (LDR + KY-026)</td><td>% — ≥ 60 % treated as flame</td></tr>
+      <tr><td>V4</td><td data-i18n="hV4">Humidity (DHT22)</td><td>%</td></tr>
+      <tr><td>V5</td><td data-i18n="hV5">AI risk score (optional, Person 2)</td><td>0–100 %</td></tr>
+    </table></div>
+    <p><b data-i18n="hTh">Local thresholds (mirror the ESP32 sketch):</b><br>
+    <span data-i18n="hTh2">ALERT — temp ≥ 45 °C, smoke ≥ 35 % or rise ≥ 5 °C/min · DANGER — temp ≥ 65 °C, smoke ≥ 70 % or flame detected. LED + buzzer follow the level; the red emergency banner appears on DANGER or AI risk ≥ 80 %.</span></p>
+    <p><b data-i18n="hAi">AI prediction:</b> <span data-i18n="hAi2">baseline logistic model in data/prediction.js on temperature, rise rate, smoke, flame and dry air. It is an additional estimate — per the team design principle it never replaces the ESP32's local threshold alarm, which keeps working even without internet.</span></p>
+    <p><b data-i18n="hMock">Demo data (mock/):</b> <span data-i18n="hMock2">with no Blynk token the page runs on mock/demo.js, which reads etat.json (current state, re-read at each poll — edit it to test ALERT/DANGER), historique.json (history seed) and stats.json (24 h statistics). The values are simulated.</span></p>
+    <p><b data-i18n="hCors">If the page shows “Offline”:</b> <span data-i18n="hCors2">check the token and region first. If the browser blocks the call (CORS), test the same URL in a separate tab and report the result.</span></p>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="data/prediction.js"></script>
+<script src="mock/demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
