@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SafePanel — Electrical Panel Monitor</title>
+<title>AmanPanel — Electrical Panel Monitor</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,7 +11,7 @@
 <header class="top">
   <div class="brand">
     <div class="logo">SP</div>
-    <div><h1>SafePanel</h1><small data-i18n="sub">IoT early fire-detection — electrical panel</small></div>
+    <div><h1>AmanPanel</h1></div>
   </div>
   <div class="hbtns">
     <button class="btn" id="bSet" data-i18n="settings">Settings</button>
@@ -153,9 +153,6 @@
 <div class="mask" id="mHelp">
   <div class="modal">
     <button class="close" data-close="mHelp">×</button>
-    <h2 data-i18n="helpTitle">SafePanel dashboard — how it works</h2>
-    <p data-i18n="hp1">A single page fed by the Blynk cloud (live mode) or by the mock demo files in mock/ when no token is configured: it shows the current sensor states, the local alarm level from the ESP32 logic, and the AI fire-risk prediction with the emergency evacuation alert.</p>
-    <div class="tblwrap"><table>
       <tr><th data-i18n="hPin">Pin</th><th data-i18n="hMean">Meaning</th><th data-i18n="hUnit">Unit / values</th></tr>
       <tr><td>V0</td><td data-i18n="hV0">Temperature (DHT22)</td><td>°C</td></tr>
       <tr><td>V1</td><td data-i18n="hV1">Smoke / gas (MQ-2)</td><td>% (raw ADC ÷ 40.95)</td></tr>
