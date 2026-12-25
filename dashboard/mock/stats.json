@@ -1,0 +1,39 @@
+{
+  "label": "Demo - 24 h statistics aggregates (simulated values)",
+  "periodHours": 24,
+  "generatedAt": "2026-12-25T12:00:00Z",
+  "sensors": {
+    "temperatureC": {
+      "min": 22.9,
+      "avg": 24.2,
+      "max": 27.4
+    },
+    "humidityPct": {
+      "min": 41.0,
+      "avg": 45.0,
+      "max": 52.0
+    },
+    "smokePct": {
+      "min": 3.0,
+      "avg": 5.0,
+      "max": 9.0
+    },
+    "lightPct": {
+      "min": 7.0,
+      "avg": 9.0,
+      "max": 12.0
+    }
+  },
+  "ai": {
+    "avgRiskScore": 4,
+    "peakRiskScore": 61
+  },
+  "events": {
+    "alerts": 1,
+    "dangers": 0,
+    "fireAlerts": 0,
+    "smsSent": 0,
+    "reconnects": 2
+  },
+  "availabilityPct": 99.7
+}

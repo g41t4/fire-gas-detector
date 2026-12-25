@@ -1,0 +1,28 @@
+{
+  "label": "Demo - normal operation, panel at ambient conditions",
+  "timestamp": "2026-12-25T12:00:00Z",
+  "note": "Mock file for the dashboard demo. Edit these values to test ALERT (temp>=45 C, smoke>=35 %, rise>=5 C/min) or DANGER (temp>=65 C, smoke>=70 %, flame detected). demo.js re-reads this file at every poll.",
+  "sensors": {
+    "temperatureC": 24.3,
+    "humidityPct": 44.0,
+    "smokePct": 5.0,
+    "lightPct": 9.0,
+    "flameDetected": 0
+  },
+  "alarm": {
+    "level": 0,
+    "leds": {
+      "green": true,
+      "orange": false,
+      "red": false
+    },
+    "buzzerOn": false
+  },
+  "ai": {
+    "riskScore": 3,
+    "source": "estimate"
+  },
+  "sms": {
+    "fireAlertSent": false
+  }
+}
