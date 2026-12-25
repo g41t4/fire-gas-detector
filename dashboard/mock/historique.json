@@ -1,0 +1,495 @@
+{
+  "label": "Demo - 5-minute history seed (ageSec = seconds before now)",
+  "windowMinutes": 5,
+  "sampleIntervalSec": 5,
+  "series": [
+    {
+      "ageSec": 300,
+      "temp": 24.3,
+      "hum": 44.0,
+      "smoke": 5.0,
+      "light": 9.0,
+      "risk": 3
+    },
+    {
+      "ageSec": 295,
+      "temp": 24.4,
+      "hum": 44.21,
+      "smoke": 5.24,
+      "light": 9.22,
+      "risk": 3
+    },
+    {
+      "ageSec": 290,
+      "temp": 24.49,
+      "hum": 44.42,
+      "smoke": 5.46,
+      "light": 9.42,
+      "risk": 4
+    },
+    {
+      "ageSec": 285,
+      "temp": 24.56,
+      "hum": 44.61,
+      "smoke": 5.63,
+      "light": 9.58,
+      "risk": 4
+    },
+    {
+      "ageSec": 280,
+      "temp": 24.63,
+      "hum": 44.78,
+      "smoke": 5.75,
+      "light": 9.67,
+      "risk": 4
+    },
+    {
+      "ageSec": 275,
+      "temp": 24.67,
+      "hum": 44.93,
+      "smoke": 5.8,
+      "light": 9.7,
+      "risk": 4
+    },
+    {
+      "ageSec": 270,
+      "temp": 24.7,
+      "hum": 45.05,
+      "smoke": 5.77,
+      "light": 9.65,
+      "risk": 4
+    },
+    {
+      "ageSec": 265,
+      "temp": 24.7,
+      "hum": 45.14,
+      "smoke": 5.68,
+      "light": 9.53,
+      "risk": 4
+    },
+    {
+      "ageSec": 260,
+      "temp": 24.67,
+      "hum": 45.19,
+      "smoke": 5.52,
+      "light": 9.36,
+      "risk": 4
+    },
+    {
+      "ageSec": 255,
+      "temp": 24.63,
+      "hum": 45.2,
+      "smoke": 5.32,
+      "light": 9.15,
+      "risk": 4
+    },
+    {
+      "ageSec": 250,
+      "temp": 24.57,
+      "hum": 45.17,
+      "smoke": 5.08,
+      "light": 8.93,
+      "risk": 4
+    },
+    {
+      "ageSec": 245,
+      "temp": 24.49,
+      "hum": 45.11,
+      "smoke": 4.84,
+      "light": 8.71,
+      "risk": 4
+    },
+    {
+      "ageSec": 240,
+      "temp": 24.4,
+      "hum": 45.01,
+      "smoke": 4.61,
+      "light": 8.52,
+      "risk": 3
+    },
+    {
+      "ageSec": 235,
+      "temp": 24.3,
+      "hum": 44.88,
+      "smoke": 4.42,
+      "light": 8.38,
+      "risk": 3
+    },
+    {
+      "ageSec": 230,
+      "temp": 24.21,
+      "hum": 44.73,
+      "smoke": 4.28,
+      "light": 8.31,
+      "risk": 3
+    },
+    {
+      "ageSec": 225,
+      "temp": 24.12,
+      "hum": 44.54,
+      "smoke": 4.21,
+      "light": 8.31,
+      "risk": 2
+    },
+    {
+      "ageSec": 220,
+      "temp": 24.04,
+      "hum": 44.35,
+      "smoke": 4.21,
+      "light": 8.38,
+      "risk": 2
+    },
+    {
+      "ageSec": 215,
+      "temp": 23.97,
+      "hum": 44.14,
+      "smoke": 4.28,
+      "light": 8.52,
+      "risk": 2
+    },
+    {
+      "ageSec": 210,
+      "temp": 23.93,
+      "hum": 43.92,
+      "smoke": 4.42,
+      "light": 8.7,
+      "risk": 2
+    },
+    {
+      "ageSec": 205,
+      "temp": 23.9,
+      "hum": 43.71,
+      "smoke": 4.61,
+      "light": 8.92,
+      "risk": 2
+    },
+    {
+      "ageSec": 200,
+      "temp": 23.9,
+      "hum": 43.51,
+      "smoke": 4.83,
+      "light": 9.15,
+      "risk": 2
+    },
+    {
+      "ageSec": 195,
+      "temp": 23.92,
+      "hum": 43.33,
+      "smoke": 5.08,
+      "light": 9.36,
+      "risk": 2
+    },
+    {
+      "ageSec": 190,
+      "temp": 23.97,
+      "hum": 43.16,
+      "smoke": 5.31,
+      "light": 9.53,
+      "risk": 2
+    },
+    {
+      "ageSec": 185,
+      "temp": 24.03,
+      "hum": 43.02,
+      "smoke": 5.52,
+      "light": 9.65,
+      "risk": 2
+    },
+    {
+      "ageSec": 180,
+      "temp": 24.11,
+      "hum": 42.91,
+      "smoke": 5.68,
+      "light": 9.7,
+      "risk": 2
+    },
+    {
+      "ageSec": 175,
+      "temp": 24.2,
+      "hum": 42.84,
+      "smoke": 5.77,
+      "light": 9.68,
+      "risk": 3
+    },
+    {
+      "ageSec": 170,
+      "temp": 24.29,
+      "hum": 42.8,
+      "smoke": 5.8,
+      "light": 9.58,
+      "risk": 3
+    },
+    {
+      "ageSec": 165,
+      "temp": 24.39,
+      "hum": 42.81,
+      "smoke": 5.75,
+      "light": 9.43,
+      "risk": 3
+    },
+    {
+      "ageSec": 160,
+      "temp": 24.48,
+      "hum": 42.84,
+      "smoke": 5.64,
+      "light": 9.23,
+      "risk": 4
+    },
+    {
+      "ageSec": 155,
+      "temp": 24.56,
+      "hum": 42.92,
+      "smoke": 5.46,
+      "light": 9.01,
+      "risk": 4
+    },
+    {
+      "ageSec": 150,
+      "temp": 24.62,
+      "hum": 43.03,
+      "smoke": 5.25,
+      "light": 8.78,
+      "risk": 4
+    },
+    {
+      "ageSec": 145,
+      "temp": 24.67,
+      "hum": 43.17,
+      "smoke": 5.01,
+      "light": 8.58,
+      "risk": 4
+    },
+    {
+      "ageSec": 140,
+      "temp": 24.7,
+      "hum": 43.34,
+      "smoke": 4.77,
+      "light": 8.43,
+      "risk": 4
+    },
+    {
+      "ageSec": 135,
+      "temp": 24.7,
+      "hum": 43.52,
+      "smoke": 4.55,
+      "light": 8.33,
+      "risk": 4
+    },
+    {
+      "ageSec": 130,
+      "temp": 24.68,
+      "hum": 43.73,
+      "smoke": 4.37,
+      "light": 8.3,
+      "risk": 4
+    },
+    {
+      "ageSec": 125,
+      "temp": 24.64,
+      "hum": 43.94,
+      "smoke": 4.25,
+      "light": 8.35,
+      "risk": 4
+    },
+    {
+      "ageSec": 120,
+      "temp": 24.57,
+      "hum": 44.15,
+      "smoke": 4.2,
+      "light": 8.46,
+      "risk": 4
+    },
+    {
+      "ageSec": 115,
+      "temp": 24.5,
+      "hum": 44.36,
+      "smoke": 4.22,
+      "light": 8.63,
+      "risk": 4
+    },
+    {
+      "ageSec": 110,
+      "temp": 24.41,
+      "hum": 44.56,
+      "smoke": 4.32,
+      "light": 8.84,
+      "risk": 3
+    },
+    {
+      "ageSec": 105,
+      "temp": 24.31,
+      "hum": 44.74,
+      "smoke": 4.47,
+      "light": 9.07,
+      "risk": 3
+    },
+    {
+      "ageSec": 100,
+      "temp": 24.22,
+      "hum": 44.89,
+      "smoke": 4.67,
+      "light": 9.28,
+      "risk": 3
+    },
+    {
+      "ageSec": 95,
+      "temp": 24.13,
+      "hum": 45.02,
+      "smoke": 4.91,
+      "light": 9.47,
+      "risk": 2
+    },
+    {
+      "ageSec": 90,
+      "temp": 24.05,
+      "hum": 45.12,
+      "smoke": 5.15,
+      "light": 9.61,
+      "risk": 2
+    },
+    {
+      "ageSec": 85,
+      "temp": 23.98,
+      "hum": 45.18,
+      "smoke": 5.38,
+      "light": 9.69,
+      "risk": 2
+    },
+    {
+      "ageSec": 80,
+      "temp": 23.93,
+      "hum": 45.2,
+      "smoke": 5.57,
+      "light": 9.69,
+      "risk": 2
+    },
+    {
+      "ageSec": 75,
+      "temp": 23.9,
+      "hum": 45.19,
+      "smoke": 5.71,
+      "light": 9.62,
+      "risk": 2
+    },
+    {
+      "ageSec": 70,
+      "temp": 23.9,
+      "hum": 45.13,
+      "smoke": 5.79,
+      "light": 9.49,
+      "risk": 2
+    },
+    {
+      "ageSec": 65,
+      "temp": 23.92,
+      "hum": 45.05,
+      "smoke": 5.79,
+      "light": 9.3,
+      "risk": 2
+    },
+    {
+      "ageSec": 60,
+      "temp": 23.96,
+      "hum": 44.92,
+      "smoke": 5.72,
+      "light": 9.09,
+      "risk": 2
+    },
+    {
+      "ageSec": 55,
+      "temp": 24.02,
+      "hum": 44.77,
+      "smoke": 5.59,
+      "light": 8.86,
+      "risk": 2
+    },
+    {
+      "ageSec": 50,
+      "temp": 24.1,
+      "hum": 44.6,
+      "smoke": 5.4,
+      "light": 8.65,
+      "risk": 2
+    },
+    {
+      "ageSec": 45,
+      "temp": 24.19,
+      "hum": 44.41,
+      "smoke": 5.17,
+      "light": 8.47,
+      "risk": 3
+    },
+    {
+      "ageSec": 40,
+      "temp": 24.28,
+      "hum": 44.2,
+      "smoke": 4.93,
+      "light": 8.35,
+      "risk": 3
+    },
+    {
+      "ageSec": 35,
+      "temp": 24.38,
+      "hum": 43.99,
+      "smoke": 4.7,
+      "light": 8.3,
+      "risk": 3
+    },
+    {
+      "ageSec": 30,
+      "temp": 24.47,
+      "hum": 43.78,
+      "smoke": 4.49,
+      "light": 8.32,
+      "risk": 4
+    },
+    {
+      "ageSec": 25,
+      "temp": 24.55,
+      "hum": 43.57,
+      "smoke": 4.33,
+      "light": 8.41,
+      "risk": 4
+    },
+    {
+      "ageSec": 20,
+      "temp": 24.62,
+      "hum": 43.38,
+      "smoke": 4.23,
+      "light": 8.57,
+      "risk": 4
+    },
+    {
+      "ageSec": 15,
+      "temp": 24.67,
+      "hum": 43.21,
+      "smoke": 4.2,
+      "light": 8.76,
+      "risk": 4
+    },
+    {
+      "ageSec": 10,
+      "temp": 24.69,
+      "hum": 43.06,
+      "smoke": 4.24,
+      "light": 8.99,
+      "risk": 4
+    },
+    {
+      "ageSec": 5,
+      "temp": 24.7,
+      "hum": 42.94,
+      "smoke": 4.36,
+      "light": 9.21,
+      "risk": 4
+    },
+    {
+      "ageSec": 0,
+      "temp": 24.68,
+      "hum": 42.86,
+      "smoke": 4.53,
+      "light": 9.41,
+      "risk": 4
+    }
+  ]
+}
